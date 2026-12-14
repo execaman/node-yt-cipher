@@ -26,7 +26,8 @@ const fetchPlayer = async (player_url: string) => {
   const resolver = Promise.withResolvers<void>();
   promises.set(player_url, resolver.promise);
   try {
-    const { data } = await axios.get<string>(new URL(player_url, "https://www.youtube.com").toString());
+    const url = new URL(player_url, "https://www.youtube.com").href;
+    const { data } = await (url.includes("youtubei/v1/player") ? axios.post<string>(url) : axios.get<string>(url));
     processPlayer(data, player_url);
     caches.player.add(player_url);
     resolver.resolve();
